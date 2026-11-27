@@ -1,0 +1,116 @@
+{
+  "manifest_version": 2,
+  "mod": {
+    "id": "scroll-track-height",
+    "name": "Arranger: Scroll Track Height",
+    "version": "0.1.0",
+    "author": "jonec",
+    "description": "Hold Shift and scroll in the Arranger to resize selected tracks.",
+    "documentation": "readme"
+  },
+  "built_against": {
+    "bitwig_version": "6.1.7",
+    "platform": "windows",
+    "architecture": "x64"
+  },
+  "requires": [],
+  "resources": {
+    "readme": {
+      "kind": "file",
+      "path": "README.md",
+      "media_type": "text/markdown"
+    }
+  },
+  "helper": {
+    "jar": "helper.jar",
+    "class": "dev.jonec.bitwig.trackheight.TrackHeightWheel"
+  },
+  "targets": {
+    "wheel-dispatch": {
+      "kind": "method",
+      "owner": "dqz",
+      "name": "beI",
+      "descriptor": "(LeqG;)V"
+    },
+    "native-wheel-handler": {
+      "kind": "method",
+      "owner": "dty",
+      "name": "beI",
+      "descriptor": "(LdLl;)V"
+    },
+    "lookup-regular": {
+      "kind": "method",
+      "descriptor": "(DDLcom/bitwig/base/geom/Dr3;Leqv;)Ldty;",
+      "owner": "dwe",
+      "name": "sCA"
+    },
+    "lookup-precise": {
+      "kind": "method",
+      "descriptor": "(DDLcom/bitwig/base/geom/Dr3;Leqv;)Ldty;",
+      "owner": "dwe",
+      "name": "MgQ"
+    }
+  },
+  "hooks": [
+    {
+      "id": "route-cached-wheel",
+      "target": "wheel-dispatch",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "native-wheel-handler",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "route",
+        "descriptor": "(Ldty;LdLl;)V",
+        "args": []
+      }
+    },
+    {
+      "id": "route-fresh-wheel",
+      "target": "wheel-dispatch",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "opcode": "INVOKEVIRTUAL",
+        "target": "native-wheel-handler",
+        "occurrence": 1
+      },
+      "bridge": {
+        "method": "route",
+        "descriptor": "(Ldty;LdLl;)V",
+        "args": []
+      }
+    },
+    {
+      "target": "wheel-dispatch",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "target": "lookup-regular",
+        "occurrence": 1,
+        "opcode": "INVOKEVIRTUAL"
+      },
+      "id": "lookup-regular",
+      "bridge": {
+        "descriptor": "(Ldwe;DDLcom/bitwig/base/geom/Dr3;Leqv;)Ldty;",
+        "method": "lookupRegular",
+        "args": []
+      }
+    },
+    {
+      "target": "wheel-dispatch",
+      "transform": "REPLACE_INVOKE",
+      "match": {
+        "target": "lookup-precise",
+        "occurrence": 1,
+        "opcode": "INVOKEVIRTUAL"
+      },
+      "id": "lookup-precise",
+      "bridge": {
+        "descriptor": "(Ldwe;DDLcom/bitwig/base/geom/Dr3;Leqv;)Ldty;",
+        "method": "lookupPrecise",
+        "args": []
+      }
+    }
+  ]
+}
